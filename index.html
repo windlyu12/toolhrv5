@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NewHomes — Recruitment Poster Tool (Marak-style)</title>
+
+  <!-- Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --font: "Montserrat", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+
+      /* ===== DEFAULT ASSETS (có thể thay ở panel) ===== */
+      --logo-url: url("https://noithatnewhomes.vn/wp-content/uploads/2025/12/cropped-LOGO-DEN-XOA-PHONG-180x180.png");
+      --hero-img: url("https://noithatnewhomes.vn/wp-content/uploads/2025/12/27bdd7232602535.689f5aa68678b-819x1024.jpeg");
+
+      /* Poster palette giống mẫu */
+      --paper: #f4f4f2;
+      --ink: #0f1115;
+      --muted: rgba(15,17,21,.68);
+      --line: rgba(15,17,21,.18);
+
+      --gold: #c99a3a;
+      --shadow: 0 24px 70px rgba(0,0,0,.12);
+
+      --poster-w: 1240px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--ink);
+      background:#e9e9e7;
+    }
+
+    /* ===== TOOL LAYOUT ===== */
+    .app{
+      height: 100vh;
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .panel{
+      background:#ffffff;
+      border: 1px solid rgba(0,0,0,.10);
+      border-radius: 16px;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height: 0;
+    }
+
+    .panelHeader{
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(0,0,0,.10);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 10px;
+    }
+
+    .panelHeader .t{
+      font-weight: 900;
+      letter-spacing: .02em;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    .panelHeader .sub{
+      margin-top: 6px;
+      font-size: 12px;
+      color: rgba(0,0,0,.55);
+      line-height: 1.45;
+    }
+
+    .panelBody{
+      padding: 14px;
+      overflow:auto;
+      min-height: 0;
+    }
+
+    .hint{
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(0,0,0,.62);
+      padding: 10px 12px;
+      border: 1px dashed rgba(0,0,0,.20);
+      border-radius: 12px;
+      background: rgba(0,0,0,.03);
+      margin-bottom: 12px;
+    }
+
+    label{
+      display:block;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin: 14px 0 6px;
+      color: rgba(0,0,0,.62);
+    }
+
+    input[type="text"], textarea{
+      width:100%;
+      border: 1px solid rgba(0,0,0,.14);
+      background: rgba(0,0,0,.03);
+      color: #0f1115;
+      border-radius: 12px;
+      padding: 10px 10px;
+      font: inherit;
+      outline: none;
+    }
+    textarea{ min-height: 92px; resize: vertical; }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .file{
+      width: 100%;
+      border: 1px solid rgba(0,0,0,.14);
+      background: rgba(0,0,0,.03);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font: inherit;
+    }
+
+    .row{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+    }
+
+    .mini{
+      font-size: 12px;
+      color: rgba(0,0,0,.62);
+      line-height: 1.35;
+    }
+
+    .rangeRow{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    input[type="range"]{ width: 100%; }
+
+    .actions{
+      padding: 12px 14px;
+      border-top: 1px solid rgba(0,0,0,.10);
+      display:flex;
+      gap: 10px;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      border: 1px solid rgba(0,0,0,.14);
+      background: rgba(0,0,0,.03);
+      color: #0f1115;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 900;
+      cursor:pointer;
+      font-size: 13px;
+    }
+    .btn.primary{
+      border-color: rgba(201,154,58,.55);
+      background: rgba(201,154,58,.14);
+    }
+
+    /* ===== PREVIEW ===== */
+    .stage{
+      min-height: 0;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+    }
+
+    .stageTop{
+      background: rgba(255,255,255,.70);
+      border: 1px solid rgba(0,0,0,.10);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .stageTop .title{
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: .02em;
+    }
+    .zoom{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      font-size: 12px;
+      color: rgba(0,0,0,.65);
+      white-space: nowrap;
+    }
+    .zoom input[type="range"]{ width: 180px; }
+
+    .previewWrap{
+      min-height: 0;
+      flex:1;
+      border: 1px solid rgba(0,0,0,.10);
+      border-radius: 16px;
+      background:
+        radial-gradient(900px 520px at 10% 0%, rgba(201,154,58,.12), transparent 60%),
+        rgba(255,255,255,.55);
+      box-shadow: var(--shadow);
+      overflow:auto;
+      padding: 14px;
+    }
+
+    /* ===== POSTER (AUTO HEIGHT) ===== */
+    .poster{
+      width: var(--poster-w);
+      height: auto;
+      background: var(--paper);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 44% 56%;
+      margin: 0 auto;
+      transform-origin: top center;
+    }
+
+    /* LEFT HERO */
+    .left{
+      position:relative;
+      background:
+        radial-gradient(120% 80% at 50% 20%, rgba(255,255,255,.18), transparent 55%),
+        radial-gradient(130% 90% at 50% 75%, rgba(0,0,0,.18), transparent 60%),
+        linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.10)),
+        var(--hero-img);
+      background-size: cover;
+      background-position: var(--heroPosX, 50%) center;
+      border-right: 1px solid var(--line);
+      min-height: 100%;
+    }
+    .left::before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='1300'%3E%3Cg fill='none' stroke='%230f1115' stroke-opacity='0.24' stroke-width='2'%3E%3Cpath d='M90 140 h520 v200 h-520 z'/%3E%3Cpath d='M140 220 h410 v120 h-410 z'/%3E%3Cpath d='M120 560 h520 v520 h-520 z'/%3E%3Cpath d='M180 650 h260 v260 h-260 z'/%3E%3Cpath d='M500 650 h110 v260 h-110 z'/%3E%3Cpath d='M140 1140 h520'/%3E%3Cpath d='M140 1180 h420'/%3E%3Cpath d='M140 1220 h300'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      mix-blend-mode: multiply;
+      opacity:.9;
+      pointer-events:none;
+    }
+    .left::after{
+      content:"";
+      position:absolute; inset:0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+      mix-blend-mode: overlay;
+      opacity:.14;
+      pointer-events:none;
+    }
+
+    /* RIGHT CONTENT */
+    .right{
+      padding: 44px 52px 32px;
+      position:relative;
+      background: var(--paper);
+    }
+
+    .brand{
+      position:absolute;
+      top: 28px;
+      right: 38px;
+    }
+
+    /* LOGO: chỉ hiển thị logo, không nền, không viền */
+    .logo{
+      width: 68px;
+      height: 68px;
+      background-image: var(--logo-url);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .companyLine{
+      font-weight: 900;
+      letter-spacing: .18em;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: rgba(15,17,21,.78);
+    }
+    .companyName{
+      margin-top: 8px;
+      font-weight: 900;
+      letter-spacing: .28em;
+      font-size: 15px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .hiring{
+      margin: 30px 0 0;
+      font-weight: 900;
+      letter-spacing: -0.06em;
+      line-height: .92;
+      font-size: 88px;
+      text-transform: uppercase;
+      text-shadow: 0 18px 40px rgba(0,0,0,.14);
+    }
+    .hiring .line2{ display:block; }
+
+    .roleSmall{
+      margin: 16px 0 0;
+      font-size: 21px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: rgba(15,17,21,.80);
+      font-weight: 700;
+    }
+    .roleBig{
+      margin: 8px 0 0;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-size: 44px;
+      line-height: 1.03;
+      text-transform: uppercase;
+    }
+
+    .intro{
+      margin-top: 16px;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+    .intro .dot{ display:block; margin: 6px 0; }
+
+    .midGrid{
+      margin-top: 18px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .box{
+      border: 2px solid rgba(15,17,21,.55);
+      padding: 18px 18px 14px;
+      background: transparent;
+      min-height: 240px;
+    }
+
+    .boxTitle{
+      display:inline-block;
+      border: 2px solid rgba(15,17,21,.55);
+      padding: 6px 10px;
+      font-weight: 900;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      font-size: 12px;
+      margin: -34px 0 10px;
+      background: var(--paper);
+    }
+
+    .box ul{
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: rgba(15,17,21,.88);
+      font-weight: 600;
+    }
+
+    .hr{
+      margin: 18px 0 12px;
+      height: 2px;
+      background: rgba(15,17,21,.55);
+      opacity:.85;
+    }
+
+    .sectionTitle{
+      font-weight: 900;
+      letter-spacing: .14em;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+
+    .bullets{
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.85;
+      color: rgba(15,17,21,.88);
+      font-weight: 600;
+    }
+
+    .meta{
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: rgba(15,17,21,.84);
+      font-weight: 600;
+    }
+    .meta b{
+      display:block;
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(15,17,21,.72);
+    }
+
+    .branches{
+      margin-top: 6px;
+      line-height: 1.65;
+    }
+    .branchLine{ display:block; }
+
+    .contactPills{
+      margin-top: 14px;
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items:center;
+    }
+    .pill{
+      border: 1px solid rgba(15,17,21,.22);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      background: rgba(255,255,255,.35);
+      white-space: nowrap;
+    }
+    .pill.hot{
+      border-color: rgba(201,154,58,.55);
+      background: rgba(201,154,58,.12);
+    }
+
+    /* On smaller screens */
+    @media (max-width: 1020px){
+      .app{ grid-template-columns: 1fr; height:auto; }
+      .previewWrap{ max-height: 70vh; }
+      .poster{ width: 980px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- ===================== PANEL ===================== -->
+    <aside class="panel">
+      <div class="panelHeader">
+        <div>
+          <div class="t">Recruitment Poster Tool — Marak-style</div>
+          <div class="sub">
+            Điền nội dung, upload ảnh/logo, chỉnh vị trí ảnh → cap màn hình poster ở bên phải.
+          </div>
+        </div>
+      </div>
+
+      <div class="panelBody">
+        <div class="hint">
+          Mẹo cap nét: Chrome → F12 → chọn node <b>#poster</b> → Ctrl+Shift+P → “Capture node screenshot”.
+        </div>
+
+        <label>Vị trí tuyển dụng</label>
+        <input id="inpRole" type="text" maxlength="80" value="NHÂN VIÊN THIẾT KẾ 3D NỘI THẤT" />
+
+        <label>Giới thiệu (3 dòng •)</label>
+        <textarea id="inpIntro" maxlength="380">• New Homes – Công ty thiết kế & thi công nội thất với 5+ năm kinh nghiệm, 1000+ dự án chung cư, nhà phố, văn phòng, biệt thự, … đã triển khai.
+• Thương hiệu uy tín, môi trường làm việc chuyên nghiệp và năng động.
+• Phong cách thiết kế đa dạng, luôn cập nhật xu hướng mới.</textarea>
+
+        <div class="grid2">
+          <div>
+            <label>Ảnh hero (cột trái)</label>
+            <input id="fileHero" class="file" type="file" accept="image/*" />
+          </div>
+          <div>
+            <label>Logo (góc phải)</label>
+            <input id="fileLogo" class="file" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <label>Vị trí ảnh hero (trái ↔ phải)</label>
+        <div class="rangeRow">
+          <span class="mini">Trái</span>
+          <input id="heroPos" type="range" min="0" max="100" value="50" />
+          <span class="mini">Phải</span>
+        </div>
+        <div class="mini" style="margin-top:6px;">Giá trị: <b id="heroPosVal">50%</b></div>
+
+        <label>Mô tả công việc (mỗi dòng 1 ý)</label>
+        <textarea id="inpJD" maxlength="260">Tư vấn và diễn họa 3D các dự án kiến trúc, nội thất
+Triển khai/bổ kỹ thuật bản vẽ phục vụ thi công</textarea>
+
+        <label>Yêu cầu (mỗi dòng 1 ý)</label>
+        <textarea id="inpReq" maxlength="360">Thành thạo phần mềm thiết kế (AutoCAD, SketchUp, 3Ds Max…)
+Am hiểu vật liệu, ánh sáng, bố cục và thẩm mỹ nội thất
+Tối thiểu 02 năm kinh nghiệm thiết kế kiến trúc/nội thất
+(Ưu tiên ứng viên biết ứng dụng AI trong công việc )</textarea>
+
+        <label>Quyền lợi (mỗi dòng 1 ý)</label>
+        <textarea id="inpBen" maxlength="320">Lương cứng 10 - 15tr + % hoa hồng + Thưởng (Thu nhập 17 - 25tr/tháng)
+Hưởng đầy đủ chế độ theo quy định (BHXH, thưởng lễ - Tết, phúc lợi công ty)</textarea>
+
+        <label>Thời gian làm việc</label>
+        <textarea id="inpTime" maxlength="200">8h30p - 12h; 13h30p - 18h (T2 - T6)
+8h30p - 12h; 13h30p - 16h (T7)</textarea>
+
+        <label>Chi nhánh làm việc (tick để hiện/ẩn, có thể sửa địa chỉ)</label>
+        <div class="row" style="margin-top:8px;">
+          <input id="ckB1" type="checkbox" checked />
+          <input id="inpB1" type="text" value="CN1: Tòa SA5 – Vinhomes Smart City, Tây Mỗ, Hà Nội" />
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="ckB2" type="checkbox" checked />
+          <input id="inpB2" type="text" value="CN2: Vinhomes Ocean Park, Gia Lâm, Hà Nội" />
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="ckB3" type="checkbox" checked />
+          <input id="inpB3" type="text" value="CN3: Thôn Phú Lộc, xã Tuệ Tĩnh, Hải Phòng – Hải Dương cũ" />
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Số điện thoại</label>
+            <input id="inpPhone" type="text" maxlength="30" value="0975 918 685" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input id="inpEmail" type="text" maxlength="80" value="kimthao991729@gmail.com" />
+          </div>
+        </div>
+
+        <label>Website</label>
+        <input id="inpWeb" type="text" maxlength="80" value="noithatnewhomes.com" />
+      </div>
+
+      <div class="actions">
+        <button id="btnReset" class="btn" type="button">Reset</button>
+        <button id="btnDemo" class="btn primary" type="button">Áp demo nhanh</button>
+      </div>
+    </aside>
+
+    <!-- ===================== PREVIEW ===================== -->
+    <main class="stage">
+      <div class="stageTop">
+        <div class="title">Preview — cap màn hình poster ở đây</div>
+        <div class="zoom">
+          <span>Zoom</span>
+          <input id="zoom" type="range" min="60" max="120" value="90" />
+          <span id="zoomVal">90%</span>
+        </div>
+      </div>
+
+      <div class="previewWrap">
+        <section id="poster" class="poster" aria-label="Recruitment Poster">
+          <aside id="hero" class="left" aria-label="Hero image"></aside>
+
+          <main class="right" aria-label="Content column">
+            <div class="brand" aria-label="Brand">
+              <div id="logo" class="logo" aria-label="Logo"></div>
+            </div>
+
+            <div class="companyLine">CÔNG TY CP XÂY DỰNG & NỘI THẤT</div>
+            <div class="companyName">NEWHOMES</div>
+
+            <h1 class="hiring">
+              WE ARE
+              <span class="line2">HIRING</span>
+            </h1>
+
+            <div class="roleSmall">PROFESSIONAL</div>
+            <div id="outRole" class="roleBig">NHÂN VIÊN THIẾT KẾ 3D NỘI THẤT</div>
+
+            <div id="outIntro" class="intro" aria-label="Intro"></div>
+
+            <section class="midGrid" aria-label="Two columns">
+              <div class="box" aria-label="Job description">
+                <div class="boxTitle">MÔ TẢ CÔNG VIỆC</div>
+                <ul id="outJD"></ul>
+              </div>
+
+              <div class="box" aria-label="Requirements">
+                <div class="boxTitle">YÊU CẦU</div>
+                <ul id="outReq"></ul>
+              </div>
+            </section>
+
+            <div class="hr" role="separator"></div>
+
+            <div class="sectionTitle">QUYỀN LỢI</div>
+            <ul id="outBen" class="bullets"></ul>
+
+            <div class="hr" role="separator"></div>
+
+            <div class="meta">
+              <b>THỜI GIAN LÀM VIỆC</b>
+              <div id="outTime"></div>
+
+              <b>CHI NHÁNH LÀM VIỆC</b>
+              <div id="outBranches" class="branches"></div>
+            </div>
+
+            <div class="contactPills" aria-label="Contacts">
+              <div class="pill hot">📞 <span id="outPhone">0975 918 685</span></div>
+              <div class="pill hot">✉️ <span id="outEmail">kimthao991729@gmail.com</span></div>
+              <div class="pill">🌐 <span id="outWeb">noithatnewhomes.com</span></div>
+            </div>
+          </main>
+        </section>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function textToLines(text){
+      return (text || "")
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function renderBullets(ul, lines){
+      ul.innerHTML = "";
+      lines.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+    }
+
+    function renderIntro(el, text){
+      const lines = textToLines(text).map(line => line.replace(/^•\s?/, "• "));
+      el.innerHTML = lines.map(l => `<span class="dot">${escapeHtml(l)}</span>`).join("");
+    }
+
+    function renderMultiline(el, text){
+      const lines = textToLines(text);
+      el.innerHTML = lines.map(l => escapeHtml(l)).join("<br>");
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function applyHeroPos(val){
+      $("hero").style.setProperty("--heroPosX", `${val}%`);
+      $("heroPosVal").textContent = `${val}%`;
+    }
+
+    function loadFileAsCssUrl(file, cb){
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => cb(`url("${reader.result}")`);
+      reader.readAsDataURL(file);
+    }
+
+    // ===== SYNC =====
+    function syncAll(){
+      $("outRole").textContent = $("inpRole").value.trim();
+
+      renderIntro($("outIntro"), $("inpIntro").value);
+
+      renderBullets($("outJD"), textToLines($("inpJD").value));
+      renderBullets($("outReq"), textToLines($("inpReq").value));
+      renderBullets($("outBen"), textToLines($("inpBen").value));
+
+      renderMultiline($("outTime"), $("inpTime").value);
+
+      // branches (tick to show)
+      const lines = [];
+      if($("ckB1").checked) lines.push($("inpB1").value.trim());
+      if($("ckB2").checked) lines.push($("inpB2").value.trim());
+      if($("ckB3").checked) lines.push($("inpB3").value.trim());
+
+      const wrap = $("outBranches");
+      wrap.innerHTML = "";
+      lines.forEach(t => {
+        const div = document.createElement("span");
+        div.className = "branchLine";
+        div.textContent = t;
+        wrap.appendChild(div);
+      });
+
+      $("outPhone").textContent = $("inpPhone").value.trim();
+      $("outEmail").textContent = $("inpEmail").value.trim();
+      $("outWeb").textContent = $("inpWeb").value.trim();
+    }
+
+    // ===== EVENTS =====
+    [
+      "inpRole","inpIntro","inpJD","inpReq","inpBen","inpTime",
+      "ckB1","ckB2","ckB3","inpB1","inpB2","inpB3",
+      "inpPhone","inpEmail","inpWeb"
+    ].forEach(id => $(id).addEventListener("input", syncAll));
+
+    $("heroPos").addEventListener("input", (e)=> applyHeroPos(e.target.value));
+
+    // Upload hero -> set inline background-image (giữ overlay/blueprint/grain)
+    $("fileHero").addEventListener("change", (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        // build full background stack (same structure as CSS .left)
+        $("hero").style.backgroundImage =
+          `radial-gradient(120% 80% at 50% 20%, rgba(255,255,255,.18), transparent 55%),
+           radial-gradient(130% 90% at 50% 75%, rgba(0,0,0,.18), transparent 60%),
+           linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.10)),
+           url("${reader.result}")`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Upload logo -> set background-image only (no background/viền)
+    $("fileLogo").addEventListener("change", (e)=>{
+      const file = e.target.files?.[0];
+      if(!file) return;
+      loadFileAsCssUrl(file, (cssUrl) => {
+        $("logo").style.backgroundImage = cssUrl;
+      });
+    });
+
+    // Zoom
+    function applyZoom(){
+      const val = Number($("zoom").value);
+      $("zoomVal").textContent = `${val}%`;
+      $("poster").style.transform = `scale(${val/100})`;
+    }
+    $("zoom").addEventListener("input", applyZoom);
+
+    // Reset / Demo
+    const defaults = {
+      role: "NHÂN VIÊN THIẾT KẾ 3D NỘI THẤT",
+      intro:
+`• New Homes – Công ty thiết kế & thi công nội thất với 5+ năm kinh nghiệm, 1000+ dự án chung cư, nhà phố, văn phòng, biệt thự, … đã triển khai.
+• Thương hiệu uy tín, môi trường làm việc chuyên nghiệp và năng động.
+• Phong cách thiết kế đa dạng, luôn cập nhật xu hướng mới.`,
+      jd:
+`Tư vấn và diễn họa 3D các dự án kiến trúc, nội thất
+Triển khai/bổ kỹ thuật bản vẽ phục vụ thi công`,
+      req:
+`Thành thạo phần mềm thiết kế (AutoCAD, SketchUp, 3Ds Max…)
+Am hiểu vật liệu, ánh sáng, bố cục và thẩm mỹ nội thất
+Tối thiểu 02 năm kinh nghiệm thiết kế kiến trúc/nội thất
+(Ưu tiên ứng viên biết ứng dụng AI trong công việc )`,
+      ben:
+`Lương cứng 10 - 15tr + % hoa hồng + Thưởng (Thu nhập 17 - 25tr/tháng)
+Hưởng đầy đủ chế độ theo quy định (BHXH, thưởng lễ - Tết, phúc lợi công ty)`,
+      time:
+`8h30p - 12h; 13h30p - 18h (T2 - T6)
+8h30p - 12h; 13h30p - 16h (T7)`,
+      b1: "CN1: Tòa SA5 – Vinhomes Smart City, Tây Mỗ, Hà Nội",
+      b2: "CN2: Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+      b3: "CN3: Thôn Phú Lộc, xã Tuệ Tĩnh, Hải Phòng – Hải Dương cũ",
+      phone: "0975 918 685",
+      email: "kimthao991729@gmail.com",
+      web: "noithatnewhomes.com",
+      heroPos: 50
+    };
+
+    $("btnReset").addEventListener("click", ()=>{
+      $("inpRole").value = defaults.role;
+      $("inpIntro").value = defaults.intro;
+      $("inpJD").value = defaults.jd;
+      $("inpReq").value = defaults.req;
+      $("inpBen").value = defaults.ben;
+      $("inpTime").value = defaults.time;
+
+      $("ckB1").checked = true; $("ckB2").checked = true; $("ckB3").checked = true;
+      $("inpB1").value = defaults.b1;
+      $("inpB2").value = defaults.b2;
+      $("inpB3").value = defaults.b3;
+
+      $("inpPhone").value = defaults.phone;
+      $("inpEmail").value = defaults.email;
+      $("inpWeb").value = defaults.web;
+
+      // reset hero/logo uploads
+      $("fileHero").value = "";
+      $("fileLogo").value = "";
+
+      // restore default CSS backgrounds (remove inline override)
+      $("hero").style.backgroundImage = "";
+      $("logo").style.backgroundImage = "";
+
+      // hero pos
+      $("heroPos").value = defaults.heroPos;
+      applyHeroPos(defaults.heroPos);
+
+      // zoom
+      $("zoom").value = 90;
+      applyZoom();
+
+      syncAll();
+    });
+
+    $("btnDemo").addEventListener("click", ()=>{
+      // giữ nguyên text, chỉ đảm bảo sync
+      syncAll();
+    });
+
+    // init
+    applyHeroPos(defaults.heroPos);
+    applyZoom();
+    syncAll();
+  </script>
+</body>
+</html>
